@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Noyal Nakarmi</title>
+    <meta name="robots" content="noindex" />
+    <script>
+      // GitHub Pages serves this file for unknown paths. Send old multi-page URLs
+      // to the matching section of the single-page site.
+      var map = { "/projects": "#work", "/experience": "#experience", "/contact": "#contact" };
+      var path = location.pathname.replace(/\/$/, "");
+      location.replace("/" + (map[path] || ""));
+    </script>
+  </head>
+  <body>
+    <a href="/">Go to the portfolio</a>
+  </body>
+</html>

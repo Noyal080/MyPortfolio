@@ -1,54 +1,40 @@
-# React + TypeScript + Vite
+# Noyal Nakarmi — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Single-page portfolio built with React 19, TypeScript, Vite, Tailwind CSS 4 and **GSAP** (ScrollTrigger, ScrollToPlugin, SplitText via `@gsap/react`).
 
-Currently, two official plugins are available:
+## Scripts
+- `npm run dev` — local dev server
+- `npm run build` — typecheck + production build
+- `npm run deploy` — build and publish `dist` to GitHub Pages (`public/CNAME` is copied into the build)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Content
+All content lives in `src/data/` (`profile.ts`, `experience.ts`, `projects.ts`, `skills.ts`). Edit there; components don't hold copy.
 
-## Expanding the ESLint configuration
+## Animation structure
+- `src/lib/gsap.ts` registers plugins once and exports shared media queries.
+- `src/hooks/useReveals.ts` powers `data-split`, `data-reveal` and `data-line` scroll reveals.
+- Every animation is created inside `useGSAP` / `gsap.matchMedia()`, so it is cleaned up automatically.
+- With `prefers-reduced-motion: reduce`, nothing is hidden or animated and the preloader is skipped.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Contact form (Firebase)
+The form writes to Firestore through its REST API (no SDK bundled).
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+1. Create a Firebase project and a Firestore database.
+2. Copy `.env.example` to `.env.local` and fill in `VITE_FIREBASE_PROJECT_ID` and `VITE_FIREBASE_API_KEY`.
+3. Use rules that allow **create only**, with validation:
+
 ```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /messages/{id} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['name','email','message','createdAt','source'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string && request.resource.data.email.size() <= 160
+        && request.resource.data.message is string && request.resource.data.message.size() <= 2000;
+    }
+  }
+}
 ```
+Restrict the API key to your domain in Google Cloud Console. Without env vars the form opens the visitor's mail app instead.
